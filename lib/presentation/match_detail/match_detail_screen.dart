@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +8,9 @@ import '../../application/match_detail_notifier.dart';
 import '../../application/matches_notifier.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/match_repository.dart';
+import '../widgets/app_background.dart';
 import '../widgets/async_state_view.dart';
+import '../widgets/glass_container.dart';
 import '../widgets/status_chip.dart';
 
 class MatchDetailScreen extends StatefulWidget {
@@ -48,12 +52,23 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
         final summary = detail?.summary;
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(summary?.name ?? 'Match'),
-          ),
-          body: RefreshIndicator(
-            onRefresh: () => _notifier.load(forceRefresh: true),
-            child: _buildBody(),
+          extendBodyBehindAppBar: true,
+          appBar: _DetailAppBar(title: summary?.name ?? 'Match'),
+          body: AppBackground(
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+                ),
+                child: RefreshIndicator(
+                  color: AppColors.accent,
+                  backgroundColor: const Color(0xFF1E293B),
+                  onRefresh: () => _notifier.load(forceRefresh: true),
+                  child: _buildBody(),
+                ),
+              ),
+            ),
           ),
         );
       },
@@ -87,80 +102,124 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        GlassContainer(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  StatusChip(group: summary.group),
+                  const Spacer(),
+                  if (summary.matchType != null)
+                    Text(
+                      summary.matchType!,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: AppColors.onGlassMuted,
+                          ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                summary.status,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.onGlass,
+                    ),
+              ),
+              if (summary.venue != null) ...[
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    StatusChip(group: summary.group),
-                    const Spacer(),
-                    if (summary.matchType != null)
-                      Text(
-                        summary.matchType!,
-                        style: Theme.of(context).textTheme.labelLarge,
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: AppColors.onGlassMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        summary.venue!,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.onGlassMuted,
+                            ),
                       ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  summary.status,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                if (summary.venue != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    summary.venue!,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-                if (summary.dateTimeGmt != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    DateFormat('EEEE, d MMMM yyyy · HH:mm')
-                        .format(summary.dateTimeGmt!.toLocal()),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                  ),
-                ],
               ],
-            ),
+              if (summary.dateTimeGmt != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 16,
+                      color: AppColors.onGlassMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      DateFormat('EEEE, d MMMM yyyy · HH:mm')
+                          .format(summary.dateTimeGmt!.toLocal()),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.onGlassMuted,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (detail.teams.isNotEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Teams',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+          GlassContainer(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Teams',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.onGlass,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final team in detail.teams)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: AppColors.accent,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final team in detail.teams)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                      child: Text(team, style: Theme.of(context).textTheme.bodyLarge),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          team,
+                          style:
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: AppColors.onGlass,
+                                  ),
+                        ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         if (detail.tossWinner != null) ...[
           const SizedBox(height: AppSpacing.md),
           _InfoTile(
             title: 'Toss',
-            value: '${detail.tossWinner}${detail.tossChoice != null ? ' (${detail.tossChoice})' : ''}',
+            value:
+                '${detail.tossWinner}${detail.tossChoice != null ? ' (${detail.tossChoice})' : ''}',
           ),
         ],
         if (detail.matchWinner != null) ...[
@@ -172,11 +231,69 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
           Center(
             child: Text(
               formatLastUpdated(_notifier.lastUpdated)!,
-              style: Theme.of(context).textTheme.labelSmall,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.onGlassMuted,
+                  ),
             ),
           ),
         ],
       ],
+    );
+  }
+}
+
+class _DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _DetailAppBar({required this.title});
+
+  final String title;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          height: topPadding + kToolbarHeight,
+          padding: EdgeInsets.only(
+            top: topPadding,
+            left: AppSpacing.xs,
+            right: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.06),
+            border: Border(
+              bottom: BorderSide(
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                color: AppColors.onGlass,
+              ),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.onGlass,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -189,15 +306,33 @@ class _InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(title),
-        subtitle: Text(
-          value,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-        ),
+    return GlassContainer(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onGlassMuted,
+                  ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.onGlass,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }

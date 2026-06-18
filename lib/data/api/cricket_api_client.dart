@@ -18,6 +18,12 @@ class CricketApiClient {
     return _getList('cricScore');
   }
 
+  /// Paginated country list from CricketData.org.
+  /// Not called on home load — see ADR-0001.
+  Future<List<Map<String, dynamic>>> fetchCountries({int offset = 0}) async {
+    return _getList('countries', query: {'offset': offset.toString()});
+  }
+
   Future<Map<String, dynamic>> fetchMatchInfo(String id) async {
     final payload = await _get('match_info', query: {'id': id});
     final data = payload['data'];

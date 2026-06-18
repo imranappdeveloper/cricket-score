@@ -6,7 +6,15 @@ kickoff_mode: grill-first
 ai_dev_os_home: /Users/imran/Documents/projects/ai-development-system
 project_root: /Users/imran/Documents/projects/cricket-score
 project_name: cricket-score
-work_id: WR-001
+work_id: WR-003
+
+# Always-on OS policy (user directive 2026-06-18)
+policy:
+  mode: always
+  entry_mode: existing_project
+  require_intake_before_code: true
+  require_work_record: true
+  implementation_skill: tdd
 
 flow_ref: /Users/imran/Documents/projects/ai-development-system/docs/PROJECT-KICKOFF.md
 

@@ -27,3 +27,7 @@ _Avoid_: Tournament (unless the API uses that label), league
 **Scorecard**:
 Post-match or detailed per-player breakdown — out of MVP scope; reserved for a later version.
 _Avoid_: Live score
+
+**Country**:
+A cricket-playing nation used to filter the home match list (e.g. India, Australia). The selector shows a curated set of nations plus **All**; filtering matches where the nation appears in teams, match name, or series.
+_Avoid_: Region, locale

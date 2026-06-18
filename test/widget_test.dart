@@ -13,5 +13,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('Cricket Score'), findsOneWidget);
+    expect(find.text('Country'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('India'), findsOneWidget);
   });
 }

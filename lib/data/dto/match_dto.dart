@@ -10,6 +10,11 @@ MatchSummary matchFromListJson(Map<String, dynamic> json) {
   final id = (json['id'] ?? json['unique_id'] ?? json['name'] ?? '').toString();
   final status = (json['status'] ?? '').toString();
 
+  final teamsRaw = json['teams'];
+  final teams = teamsRaw is List
+      ? teamsRaw.map((team) => team.toString()).toList()
+      : const <String>[];
+
   return MatchSummary(
     id: id,
     name: (json['name'] ?? 'Match').toString(),
@@ -19,6 +24,7 @@ MatchSummary matchFromListJson(Map<String, dynamic> json) {
     dateTimeGmt: parseGmtDate(json['dateTimeGMT']?.toString()),
     matchType: json['matchType']?.toString(),
     series: json['series']?.toString(),
+    teams: teams,
   );
 }
 
@@ -26,17 +32,25 @@ MatchSummary matchFromScoreJson(Map<String, dynamic> json) {
   final id = (json['id'] ?? json['unique_id'] ?? json['name'] ?? '').toString();
   final status = (json['status'] ?? json['ms'] ?? '').toString();
 
+  final team1 = json['t1']?.toString();
+  final team2 = json['t2']?.toString();
+  final teams = [
+    if (team1 != null && team1.isNotEmpty) team1,
+    if (team2 != null && team2.isNotEmpty) team2,
+  ];
+
   return MatchSummary(
     id: id,
-    name: (json['name'] ?? '${json['t1'] ?? ''} vs ${json['t2'] ?? ''}').toString(),
+    name: (json['name'] ?? '${team1 ?? ''} vs ${team2 ?? ''}').toString(),
     status: status,
     group: matchStatusGroupFromRaw(status),
     dateTimeGmt: parseGmtDate(json['dateTimeGMT']?.toString()),
     matchType: json['matchType']?.toString(),
-    team1Name: json['t1']?.toString(),
-    team2Name: json['t2']?.toString(),
+    team1Name: team1,
+    team2Name: team2,
     team1Score: json['t1s']?.toString(),
     team2Score: json['t2s']?.toString(),
+    teams: teams,
   );
 }
 
@@ -93,6 +107,7 @@ List<MatchSummary> mergeMatchesWithLiveScores(
       team1Score: live.team1Score,
       team2Score: live.team2Score,
       series: match.series ?? live.series,
+      teams: match.teams.isNotEmpty ? match.teams : live.teams,
     );
   }).toList();
 }

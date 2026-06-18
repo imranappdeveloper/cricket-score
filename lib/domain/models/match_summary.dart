@@ -14,6 +14,7 @@ class MatchSummary {
     this.team1Score,
     this.team2Score,
     this.series,
+    this.teams = const [],
   });
 
   final String id;
@@ -28,6 +29,7 @@ class MatchSummary {
   final String? team1Score;
   final String? team2Score;
   final String? series;
+  final List<String> teams;
 
   String get scoreLine {
     if (team1Score != null && team2Score != null) {
