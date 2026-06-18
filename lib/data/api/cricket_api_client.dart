@@ -46,7 +46,24 @@ class CricketApiClient {
     );
 
     final response = await _send(uri);
-    return jsonDecode(response.body) as Map<String, dynamic>;
+    final payload = jsonDecode(response.body) as Map<String, dynamic>;
+    _ensureApiSuccess(payload);
+    return payload;
+  }
+
+  void _ensureApiSuccess(Map<String, dynamic> payload) {
+    final status = payload['status'];
+    if (status != 'failure') return;
+
+    final reason = payload['reason'];
+    if (reason is String && reason.isNotEmpty) {
+      if (reason.toLowerCase().contains('invalid api key')) {
+        throw const MissingApiKeyException();
+      }
+      throw ApiException(reason);
+    }
+
+    throw const ApiException('Cricket API request failed.');
   }
 
   Future<List<Map<String, dynamic>>> _getList(

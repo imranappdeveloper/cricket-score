@@ -5,6 +5,16 @@ import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env.example');
+  await _loadEnv();
   runApp(const CricketScoreApp());
+}
+
+Future<void> _loadEnv() async {
+  try {
+    await dotenv.load(fileName: '.env');
+    return;
+  } catch (_) {
+    // Fresh clone: fall back to bundled template (placeholder key).
+  }
+  await dotenv.load(fileName: '.env.example');
 }

@@ -17,12 +17,13 @@ flutter pub get
 # Option A — dart-define (recommended; key not written to disk)
 flutter run --dart-define=CRICKET_API_KEY=your_key_here
 
-# Option B — edit the bundled template locally (do not commit real keys)
-# Set CRICKET_API_KEY in .env.example, then:
+# Option B — local .env file (recommended for daily dev; gitignored)
+cp .env.example .env
+# Edit .env and set your real CRICKET_API_KEY, then:
 flutter run
 ```
 
-`.env.example` is bundled as a Flutter asset so analyze/build work on a fresh clone without a gitignored `.env` file.
+The app loads `.env` first, then falls back to `.env.example` (placeholder key) on a fresh clone.
 
 ## Tests
 

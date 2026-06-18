@@ -24,7 +24,7 @@ class AppBackground extends StatelessWidget {
             right: -80,
             child: _GlowOrb(
               size: 280,
-              color: AppColors.accent.withValues(alpha: 0.18),
+              color: AppColors.primary.withValues(alpha: 0.22),
             ),
           ),
           Positioned(
@@ -32,7 +32,7 @@ class AppBackground extends StatelessWidget {
             left: -100,
             child: _GlowOrb(
               size: 240,
-              color: AppColors.live.withValues(alpha: 0.1),
+              color: AppColors.primary.withValues(alpha: 0.12),
             ),
           ),
           Positioned(
@@ -40,7 +40,7 @@ class AppBackground extends StatelessWidget {
             left: MediaQuery.sizeOf(context).width * 0.55,
             child: _GlowOrb(
               size: 160,
-              color: AppColors.upcoming.withValues(alpha: 0.08),
+              color: const Color(0xFF00E676).withValues(alpha: 0.1),
             ),
           ),
           child,

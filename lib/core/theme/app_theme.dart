@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
+  /// Electric neon green — primary brand color.
+  static const primary = Color(0xFF39FF14);
+  static const accent = primary;
+
   static const live = Color(0xFFFF6B6B);
   static const upcoming = Color(0xFF4FC3F7);
-  static const result = Color(0xFF66BB6A);
-  static const accent = Color(0xFF34D399);
+  static const result = Color(0xFF7CFF9E);
   static const surfaceLight = Color(0xFFF8FAFC);
   static const onGlass = Color(0xFFF1F5F9);
   static const onGlassMuted = Color(0xFF94A3B8);
+  static const onPrimary = Color(0xFF061406);
 }
 
 abstract final class AppGradients {
@@ -15,10 +19,10 @@ abstract final class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF0B1220),
-      Color(0xFF0F1F2E),
-      Color(0xFF132A3A),
-      Color(0xFF0D1B2A),
+      Color(0xFF030A03),
+      Color(0xFF061206),
+      Color(0xFF0A1A0A),
+      Color(0xFF050F05),
     ],
     stops: [0.0, 0.35, 0.7, 1.0],
   );
@@ -40,18 +44,18 @@ abstract final class AppRadius {
 
 class AppTheme {
   static ThemeData light() {
-    const seed = Color(0xFF10B981);
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: seed,
+      seedColor: AppColors.primary,
       brightness: Brightness.dark,
     ).copyWith(
-      surface: const Color(0xFF1E293B),
+      surface: const Color(0xFF0F1A0F),
       onSurface: AppColors.onGlass,
       onSurfaceVariant: AppColors.onGlassMuted,
-      primary: AppColors.accent,
-      onPrimary: const Color(0xFF042F2E),
+      primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
+      secondary: const Color(0xFF00E676),
       outline: AppColors.onGlassMuted,
-      outlineVariant: const Color(0xFF334155),
+      outlineVariant: const Color(0xFF1F3D1F),
     );
 
     final textTheme = Typography.material2021().white.copyWith(
@@ -118,8 +122,8 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent.withValues(alpha: 0.85),
-          foregroundColor: const Color(0xFF042F2E),
+          backgroundColor: AppColors.primary.withValues(alpha: 0.85),
+          foregroundColor: AppColors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
